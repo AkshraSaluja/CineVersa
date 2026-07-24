@@ -2,11 +2,10 @@
 from fastapi import FastAPI
 # pyrefly: ignore [missing-import]
 from fastapi.middleware.cors import CORSMiddleware
-from analyzer import calculate_score
+from recommender import get_recommendations
 
-app = FastAPI()
+app = FastAPI(title="CineVersa Recommender", version="1.0.0")
 
-# Configure CORS to allow frontend calls
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -15,16 +14,26 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-@app.post("/analyze")
-def analyze(data: dict = None):
-    if data is None:
+
+@app.get("/health")
+def health_check():
+    return {"status": "ok", "service": "cineversa-recommender"}
+
+
+@app.post("/recommend")
+def recommend(data: dict | None = None):
+    if not isinstance(data, dict):
         data = {}
 
-    content = data.get("content", "")
+    genres = data.get("genres", [])
+    if not isinstance(genres, list):
+        genres = [str(genres)] if genres else []
 
-    score, suggestions = calculate_score(content)
+    moods = data.get("moods", [])
+    if not isinstance(moods, list):
+        moods = [str(moods)] if moods else []
 
-    return {
-        "score": score,
-        "suggestions": suggestions
-    }
+    genres = [genre.strip().lower() for genre in genres if str(genre).strip()]
+    moods = [mood.strip().lower() for mood in moods if str(mood).strip()]
+
+    return {"movies": get_recommendations(genres, moods)}

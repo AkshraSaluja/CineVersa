@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1200" viewBox="0 0 800 1200">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#312e81" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1200" rx="40" fill="url(#bg)" />
+  <rect x="80" y="80" width="640" height="1040" rx="28" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.18)" stroke-width="4" />
+  <circle cx="400" cy="430" r="170" fill="rgba(255,255,255,0.1)" />
+  <path d="M270 610c40-120 140-190 260-190 60 0 110 20 150 55v270H270z" fill="rgba(255,255,255,0.16)" />
+  <text x="400" y="860" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="54" font-weight="700" fill="#ffffff">Movie Poster</text>
+  <text x="400" y="935" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="30" fill="#d8b4fe">CineVersa</text>
+</svg>

@@ -240,6 +240,8 @@ body {
   flex: 1;
   padding: 24px;
   display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
 
 .textarea-wrapper textarea {
@@ -366,6 +368,17 @@ body {
   max-width: 320px;
 }
 
+.status-message,
+.status-banner {
+  margin-top: 12px;
+  border: 1px solid rgba(217, 70, 239, 0.2);
+  background: rgba(217, 70, 239, 0.1);
+  color: #f5d0fe;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+
 .loading-state {
   display: flex;
   flex-direction: column;
@@ -404,6 +417,118 @@ body {
   flex-direction: column;
   gap: 24px;
   animation: fadeIn 0.4s ease-out;
+}
+
+.filter-group {
+  margin-bottom: 20px;
+}
+
+.filter-group h3 {
+  font-size: 14px;
+  margin-bottom: 10px;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.genre-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.genre-chip {
+  border: 1px solid var(--border-color);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--color-text-primary);
+  padding: 10px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  text-transform: capitalize;
+}
+
+.genre-chip.selected {
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  border-color: transparent;
+}
+
+.movie-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.movie-body {
+  flex: 1;
+}
+
+.movie-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.favorite-btn {
+  background: transparent;
+  border: none;
+  color: #fbbf24;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.favorite-btn:hover {
+  transform: scale(1.08);
+}
+
+.movie-rating {
+  color: #fbbf24;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.movie-meta {
+  color: var(--accent-secondary);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+
+.movie-footer {
+  margin-top: 10px;
+}
+
+.favorites-panel {
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  background: rgba(139, 92, 246, 0.08);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.favorites-panel h3 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-secondary);
+  margin-bottom: 8px;
+}
+
+.favorite-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.favorite-tag {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--color-text-primary);
 }
 
 /* ScoreCard & Dashboard Metrics */

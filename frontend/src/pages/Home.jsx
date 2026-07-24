@@ -1,165 +1,214 @@
-import { useState } from "react";
-import ScoreCard from "../components/ScoreCard";
-import SuggestionList from "../components/SuggestionList";
+import { useEffect, useState } from "react";
+
+const GENRES = ["action", "sci-fi", "drama", "thriller", "romance", "animation"];
+const MOODS = ["mind-bending", "intense", "emotional", "fast-paced", "heartfelt", "dreamy", "dark", "twisty"];
 
 function Home() {
-  const [content, setContent] = useState("");
-  const [score, setScore] = useState(null);
-  const [suggestions, setSuggestions] = useState([]);
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [wordCount, setWordCount] = useState(0);
+  const [selectedGenres, setSelectedGenres] = useState([]);
+  const [selectedMoods, setSelectedMoods] = useState([]);
+  const [movies, setMovies] = useState([]);
+  const [favorites, setFavorites] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [statusMessage, setStatusMessage] = useState("");
 
-  const handleContentChange = (e) => {
-    const text = e.target.value;
-    setContent(text);
-    const words = text.trim() === "" ? 0 : text.trim().split(/\s+/).length;
-    setWordCount(words);
+  const API_BASE_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8001";
+
+  useEffect(() => {
+    const savedFavorites = window.localStorage.getItem("cineversa-favorites");
+    if (savedFavorites) {
+      setFavorites(JSON.parse(savedFavorites));
+    }
+  }, []);
+
+  useEffect(() => {
+    window.localStorage.setItem("cineversa-favorites", JSON.stringify(favorites));
+  }, [favorites]);
+
+  const toggleSelection = (value, list, setList) => {
+    setList((current) =>
+      current.includes(value) ? current.filter((item) => item !== value) : [...current, value]
+    );
   };
 
-  const handleAnalyze = async () => {
-    if (!content.trim()) return;
+  const toggleFavorite = (movieTitle) => {
+    setFavorites((current) =>
+      current.includes(movieTitle) ? current.filter((item) => item !== movieTitle) : [...current, movieTitle]
+    );
+  };
 
-    setIsAnalyzing(true);
-    
-    const apiPromise = fetch("http://127.0.0.1:8000/analyze", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ content }),
-    }).then(async (res) => {
-      if (!res.ok) {
-        throw new Error(`Error: ${res.status}`);
-      }
-      return res.json();
-    });
-
-    const delayPromise = new Promise((resolve) => setTimeout(resolve, 1000));
+  const handleRandomPick = async () => {
+    setIsLoading(true);
+    setStatusMessage("");
 
     try {
-      const [data] = await Promise.all([apiPromise, delayPromise]);
-      setScore(data.score);
-      setSuggestions(data.suggestions);
+      const response = await fetch(`${API_BASE_URL}/recommend`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ genres: selectedGenres, moods: selectedMoods }),
+      });
+
+      if (!response.ok) throw new Error("Request failed");
+
+      const data = await response.json();
+      const pool = data.movies || [];
+      const randomMovie = pool[Math.floor(Math.random() * pool.length)] || null;
+      setMovies(randomMovie ? [randomMovie] : []);
     } catch (error) {
-      console.error("Failed to analyze content:", error);
-      setScore(0);
-      setSuggestions([
-        "Unable to connect to the CiteEngine AI analysis backend. Please check your network and verify the server is running."
-      ]);
+      console.error(error);
+      setMovies([]);
+      setStatusMessage("The recommendation service is unavailable. Please make sure the backend is running.");
     } finally {
-      setIsAnalyzing(false);
+      setIsLoading(false);
     }
   };
 
-  const handleClear = () => {
-    setContent("");
-    setScore(null);
-    setSuggestions([]);
-    setWordCount(0);
+  const handleRecommend = async () => {
+    setIsLoading(true);
+    setStatusMessage("");
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/recommend`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ genres: selectedGenres, moods: selectedMoods }),
+      });
+
+      if (!response.ok) throw new Error("Request failed");
+
+      const data = await response.json();
+      setMovies(data.movies || []);
+      if (!data.movies?.length) {
+        setStatusMessage("No matches found, but we still picked a safe fallback suggestion.");
+      }
+    } catch (error) {
+      console.error(error);
+      setMovies([]);
+      setStatusMessage("The recommendation service is unavailable. Please make sure the backend is running.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
     <div className="app-container">
-      {/* Navbar/Header */}
       <header className="app-header">
         <div className="logo-group">
-          <div className="logo-icon">
-            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-            </svg>
-          </div>
-          <span className="logo-text">CiteEngine <span className="logo-accent">AI</span></span>
+          <div className="logo-icon">🎬</div>
+          <span className="logo-text">CineVersa</span>
         </div>
         <div className="header-status">
           <span className="status-indicator"></span>
-          <span className="status-text">Engine Online</span>
+          <span className="status-text">Movie recommender ready</span>
         </div>
       </header>
 
-      {/* Main Content Area */}
       <main className="main-content">
         <div className="intro-section">
-          <h1>Generative Engine Optimizer</h1>
-          <p>
-            Verify citation likelihood, compute GEO scoring metrics, and transform content for maximum visibility in AI search systems.
-          </p>
+          <h1>Find your next favorite movie</h1>
+          <p>Select genres and moods, or grab a random pick.</p>
         </div>
 
         <div className="dashboard-grid">
-          {/* Left Panel: Editor */}
           <div className="panel editor-panel">
             <div className="panel-header">
-              <h2>Document Editor</h2>
-              <span className="word-counter">{wordCount} words</span>
+              <h2>Choose your vibe</h2>
             </div>
-            <div className="textarea-wrapper">
-              <textarea
-                placeholder="Paste or write your article content here (minimum 50 words recommended for accurate scoring)..."
-                value={content}
-                onChange={handleContentChange}
-                disabled={isAnalyzing}
-              />
+
+            <div className="textarea-wrapper" style={{ display: "block" }}>
+              <div className="filter-group">
+                <h3>Genres</h3>
+                <div className="genre-list">
+                  {GENRES.map((genre) => (
+                    <button
+                      key={genre}
+                      className={`genre-chip ${selectedGenres.includes(genre) ? "selected" : ""}`}
+                      onClick={() => toggleSelection(genre, selectedGenres, setSelectedGenres)}
+                    >
+                      {genre}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="filter-group">
+                <h3>Moods</h3>
+                <div className="genre-list">
+                  {MOODS.map((mood) => (
+                    <button
+                      key={mood}
+                      className={`genre-chip ${selectedMoods.includes(mood) ? "selected" : ""}`}
+                      onClick={() => toggleSelection(mood, selectedMoods, setSelectedMoods)}
+                    >
+                      {mood}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
+
             <div className="action-buttons">
-              <button 
-                className="btn btn-secondary" 
-                onClick={handleClear}
-                disabled={isAnalyzing || !content}
-              >
-                Clear
+              <button className="btn btn-secondary" onClick={handleRandomPick} disabled={isLoading}>
+                {isLoading ? "Picking..." : "Random Pick"}
               </button>
-              <button 
-                className="btn btn-primary" 
-                onClick={handleAnalyze}
-                disabled={isAnalyzing || !content.trim()}
-              >
-                {isAnalyzing ? (
-                  <span className="loading-spinner-container">
-                    <span className="spinner"></span>
-                    Analyzing...
-                  </span>
-                ) : (
-                  "Analyze Content"
-                )}
+              <button className="btn btn-primary" onClick={handleRecommend} disabled={isLoading}>
+                {isLoading ? "Getting picks..." : "Recommend Movies"}
               </button>
             </div>
           </div>
 
-          {/* Right Panel: Metrics/Results */}
           <div className="panel results-panel">
             <div className="panel-header">
-              <h2>Analysis Report</h2>
+              <h2>Recommendations</h2>
             </div>
-            
-            {!score && !isAnalyzing && (
+
+            {!movies.length && !isLoading && (
               <div className="empty-state">
-                <div className="empty-icon">
-                  <svg viewBox="0 0 24 24" width="48" height="48" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round">
-                    <line x1="18" y1="20" x2="18" y2="10" />
-                    <line x1="12" y1="20" x2="12" y2="4" />
-                    <line x1="6" y1="20" x2="6" y2="14" />
-                  </svg>
-                </div>
-                <h3>Awaiting Analysis</h3>
-                <p>Provide content in the editor panel and trigger analysis to generate a GEO visibility report.</p>
+                <h3>Pick a genre to begin</h3>
+                <p>Your movie recommendations will appear here.</p>
+                {statusMessage && <p className="status-message">{statusMessage}</p>}
               </div>
             )}
 
-            {isAnalyzing && (
+            {isLoading && (
               <div className="loading-state">
                 <div className="pulse-ring"></div>
-                <h3>Running Citation Audits...</h3>
-                <p>Evaluating semantic alignment, structural citations, and fact density.</p>
+                <h3>Finding films...</h3>
+                <p>We’re matching your taste with a few great options.</p>
               </div>
             )}
 
-            {score && !isAnalyzing && (
+            {movies.length > 0 && !isLoading && (
               <div className="results-content">
-                <ScoreCard score={score} />
-                
-                {suggestions.length > 0 && (
-                  <SuggestionList suggestions={suggestions} />
+                {favorites.length > 0 && (
+                  <div className="favorites-panel">
+                    <h3>Saved favorites</h3>
+                    <div className="favorite-tags">
+                      {favorites.map((title) => (
+                        <span key={title} className="favorite-tag">
+                          {title}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
                 )}
+
+                {movies.map((movie) => (
+                  <div className="movie-card" key={movie.title}>
+                    <div className="movie-body">
+                      <div className="movie-header-row">
+                        <h3>{movie.title}</h3>
+                        <button className="favorite-btn" onClick={() => toggleFavorite(movie.title)}>
+                          {favorites.includes(movie.title) ? "★" : "☆"}
+                        </button>
+                      </div>
+                      <p className="movie-meta">{movie.genre} • {movie.year}</p>
+                      <p>{movie.description}</p>
+                      <div className="movie-footer">
+                        <span className="movie-rating">⭐ {movie.rating}</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
           </div>
@@ -167,7 +216,7 @@ function Home() {
       </main>
 
       <footer className="app-footer">
-        <p>&copy; {new Date().getFullYear()} CiteEngine AI. All rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} CineVersa. All rights reserved.</p>
       </footer>
     </div>
   );
